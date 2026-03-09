@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이루의 마인크래프트 영상 소트</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 12px 40px;
+      background: #ffffff;
+      color: #000000;
+      font-family: "돋움", sans-serif;
+      text-align: center;
+    }
+
+    #mainTable {
+      font-size: 12px;
+      width: 760px;
+      max-width: 100%;
+      margin: 0 auto;
+      border-collapse: separate;
+      border-spacing: 10px 8px;
+      table-layout: fixed;
+    }
+
+    #battleNumber {
+      font-size: 14px;
+      font-weight: bold;
+      padding-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    #leftField,
+    #rightField {
+      width: 300px;
+      height: 260px;
+      border: 1px solid #000;
+      background: #fff;
+      vertical-align: middle;
+      cursor: pointer;
+      padding: 8px;
+      word-break: keep-all;
+      overflow: hidden;
+    }
+
+    .middleField {
+      width: 120px;
+      height: 120px;
+      border: 1px solid #000;
+      background: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      vertical-align: middle;
+      padding: 8px;
+    }
+
+    #leftField img,
+    #rightField img {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      margin: 0 auto 8px;
+    }
+
+    #resultField {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    #resultField table {
+      width: min(900px, 95%);
+      margin: 0 auto;
+      border-collapse: collapse;
+      table-layout: fixed;
+      word-break: break-word;
+    }
+
+    #resultField td {
+      vertical-align: top;
+    }
+
+    .notice {
+      margin-top: 16px;
+    }
+
+    @media (max-width: 768px) {
+      #mainTable {
+        width: 100%;
+        border-spacing: 6px 6px;
+      }
+
+      #leftField,
+      #rightField {
+        width: auto;
+        height: 220px;
+        padding: 6px;
+      }
+
+      .middleField {
+        width: 90px;
+        height: 100px;
+        font-size: 11px;
+        padding: 6px;
+      }
+
+      #leftField img,
+      #rightField img {
+        max-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <table id="mainTable">
+    <tr>
+      <td id="battleNumber" colspan="3">&nbsp;</td>
+    </tr>
+    <tr>
+      <td id="leftField" onclick="if(finishFlag===0) sortList(-1);" rowspan="2">&nbsp;</td>
+      <td class="middleField" onclick="if(finishFlag===0) sortList(0);">둘 다 좋다</td>
+      <td id="rightField" onclick="if(finishFlag===0) sortList(1);" rowspan="2">&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="middleField" onclick="if(finishFlag===0) sortList(0);">모르겠다</td>
+    </tr>
+  </table>
+
+  <div id="resultField">
+    <div class="notice">오타, 썸네일 오류 발견 시 디엠</div>
+    <div class="notice">X @happygyumin</div>
+  </div>
+
+  <script>
+    const namMember = [
+      `<img src="https://i.ytimg.com/vi/YNNqvqtoX-A/mqdefault.jpg"><br>야생에서 다이아 2만개 캐기`,
+      `<img src="https://i.ytimg.com/vi/85MRJVlmMlA/mqdefault.jpg"><br>드디어 깬 10배 크기 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/CuDIyz6kqzY/mqdefault.jpg"><br>랜덤 드랍 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/sYVJINEtY8A/mqdefault.jpg"><br>욕하면 AI가 죽이는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/vaUJtwCm0kw/mqdefault.jpg"><br>마인크래프트 배틀로얄`,
+      `<img src="https://i.ytimg.com/vi/5i2B9c9EQTc/mqdefault.jpg"><br>좀비가 팬텀타고 날아다님`,
+      `<img src="https://i.ytimg.com/vi/6JnhH2GJfU4/mqdefault.jpg"><br>공포 모드 드래곤 잡기 (안무서움)`,
+      `<img src="https://i.ytimg.com/vi/NQivQFAErGE/mqdefault.jpg"><br>점프하면 죽는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/QrKQ6PUCyh0/mqdefault.jpg"><br>이 상태로 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/GUY3Mz1qMiw/mqdefault.jpg"><br>블럭이 몬스터가 되는 세상`,
+      `<img src="https://i.ytimg.com/vi/f4ENnRdywWw/mqdefault.jpg"><br>즉사 확률 70% (2트)`,
+      `<img src="https://i.ytimg.com/vi/0kZc-IelG0A/mqdefault.jpg"><br>몬스터 "100배" 드래곤 잡기 (재도전)`,
+      `<img src="https://i.ytimg.com/vi/8wyX_qrDgoc/mqdefault.jpg"><br>모험 모드로 AI 데리고 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/PRGgWIvLp38/mqdefault.jpg"><br>썸네일보다 더 많이 나옴 (진짜임)`,
+      `<img src="https://i.ytimg.com/vi/WoOpN3-EGGw/mqdefault.jpg"><br>"불가능" 마인크래프트 클리어하기`,
+      `<img src="https://i.ytimg.com/vi/x7njSfk6DeQ/mqdefault.jpg"><br>페이커도 반응 못하는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/0UBmJJ9rObg/mqdefault.jpg"><br>대미지 입으면 워든 나옴`,
+      `<img src="https://i.ytimg.com/vi/k2ZTbKhMh0Y/mqdefault.jpg"><br>인벤토리 공유 야생`,
+      `<img src="https://i.ytimg.com/vi/YnW6T8fzt1Q/mqdefault.jpg"><br>모든 몬스터가 투명해짐`,
+      `<img src="https://i.ytimg.com/vi/m8C9NnUfaAQ/mqdefault.jpg"><br>역대급 퀼리티의 공포모드 (안무서움)`,
+      `<img src="https://i.ytimg.com/vi/wwxkTZCuVt8/mqdefault.jpg"><br>개미 몬스터 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/WuCgJ2lKsRE/mqdefault.jpg"><br>썸네일 합성 아닙니다 (랜덤중력)`,
+      `<img src="https://i.ytimg.com/vi/yujVlGA5hxw/mqdefault.jpg"><br>모든 생명체가 크리퍼인 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/YXZVDYF6tNc/mqdefault.jpg"><br>협동만 하던 3인방의 개인전`,
+      `<img src="https://i.ytimg.com/vi/1wzqUA8EWk0/mqdefault.jpg"><br>"대미지 1"로 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/d5oPT1miiE4/mqdefault.jpg"><br>흩어지면 죽는 야생 (진짜임)`,
+      `<img src="https://i.ytimg.com/vi/rBoqOeIeNZY/mqdefault.jpg"><br>이러고 철퇴를 구하라고요..?`,
+      `<img src="https://i.ytimg.com/vi/Ou29H8xpG-o/mqdefault.jpg"><br>이상한 점을 찾으시오 (4점)`,
+      `<img src="https://i.ytimg.com/vi/4xgMalI5waE/mqdefault.jpg"><br>크리퍼 (근데 이제 즉시 폭발하는)`,
+      `<img src="https://i.ytimg.com/vi/2zgDfz0huHk/mqdefault.jpg"><br>걸리버 여행기`,
+      `<img src="https://i.ytimg.com/vi/rmNVtv8RFWA/mqdefault.jpg"><br>권모술수가 난무하는 스카이블럭`,
+      `<img src="https://i.ytimg.com/vi/-xWuz5cL-q4/mqdefault.jpg"><br>드래곤인 이 정돈 되어야지..`,
+      `<img src="https://i.ytimg.com/vi/Vx63E7buMOI/mqdefault.jpg"><br>돌아온 추억의 마검 탈출맵`,
+      `<img src="https://i.ytimg.com/vi/SBpDmMOJYWw/mqdefault.jpg"><br>어쩌다 이 지경까지..`,
+      `<img src="https://i.ytimg.com/vi/iXt3QbFVhAk/mqdefault.jpg"><br>엔더맨 체험기`,
+      `<img src="https://i.ytimg.com/vi/13NiitST658/mqdefault.jpg"><br>잡템으로 랜덤 아이템 뽑는 PvP`,
+      `<img src="https://i.ytimg.com/vi/LIa3tz70FqY/mqdefault.jpg"><br>이루님이 대미지를 입어 다이아몬드가 사라집니다!`,
+      `<img src="https://i.ytimg.com/vi/iFr8QG9_svU/mqdefault.jpg"><br>무직 백수가 왕인 세상`,
+      `<img src="https://i.ytimg.com/vi/fqNyxizKQ4U/mqdefault.jpg"><br>인벤토리 한 칸만 쓰고 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/GF6IYARjFbI/mqdefault.jpg"><br>제작에 실패했습니다! 장비가 파괴됩니다..`,
+      `<img src="https://i.ytimg.com/vi/NXGhuysOE-U/mqdefault.jpg"><br>그 날 주민들은 떠올렸다.`,
+      `<img src="https://i.ytimg.com/vi/zs5SejL3edg/mqdefault.jpg"><br>돌아온 대미지 공유`,
+      `<img src="https://i.ytimg.com/vi/YBnNIBeIlPw/mqdefault.jpg"><br>돌아온 마인크래프트 FPS: 점령전`,
+      `<img src="https://i.ytimg.com/vi/OS82UQG_7C0/mqdefault.jpg"><br>"100배 크기 마인크래프트"`,
+      `<img src="https://i.ytimg.com/vi/hmIjdyoSsI8/mqdefault.jpg"><br>넉백 999배 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/yOQcTo26dOQ/mqdefault.jpg"><br>랜덤 대미지 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/WCMdyhxE6UU/mqdefault.jpg"><br>버전 오류로 10배 어려워진 스카이그리드`,
+      `<img src="https://i.ytimg.com/vi/L7HbDKoG7AI/mqdefault.jpg"><br>버튼 참기 Lv.999`,
+      `<img src="https://i.ytimg.com/vi/QKtfAL3v95c/mqdefault.jpg"><br>위더스톰`,
+      `<img src="https://i.ytimg.com/vi/x9UhGzmPPes/mqdefault.jpg"><br>블럭 캐면 몬스터 나오는 세상에서 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/7Q3xWMDQP2Q/mqdefault.jpg"><br>뭘 먼저 공격할까? (레인보우 탈출맵)`,
+      `<img src="https://i.ytimg.com/vi/zprMtSbSZTw/mqdefault.jpg"><br>"속도 100배"`,
+      `<img src="https://i.ytimg.com/vi/6T-aMrUpBIw/mqdefault.jpg"><br>레전드 야생 능력자`,
+      `<img src="https://i.ytimg.com/vi/lfYY9-uiDoI/mqdefault.jpg"><br>역대급 난장판 영상`,
+      `<img src="https://i.ytimg.com/vi/p_z-DCYR5jY/mqdefault.jpg"><br>추억의 마검탈출맵`,
+      `<img src="https://i.ytimg.com/vi/rfrfNv9hdug/mqdefault.jpg"><br>농부 키우기`,
+      `<img src="https://i.ytimg.com/vi/u8wN_Gq_aQ0/mqdefault.jpg"><br>마인크래프트 술래잡기 맞습니다`,
+      `<img src="https://i.ytimg.com/vi/M_qGriwQbA8/mqdefault.jpg"><br>몬스터가 똑똑한 줄 알았으나 우리가 멍청했던 건에 대하여`,
+      `<img src="https://i.ytimg.com/vi/brrNAxmNYog/mqdefault.jpg"><br>크기만 커지는게 아님...`,
+      `<img src="https://i.ytimg.com/vi/UUsF9JQs5No/mqdefault.jpg"><br>좀비 (체력 200)`,
+      `<img src="https://i.ytimg.com/vi/KI2tRnPAi50/mqdefault.jpg"><br>야생 능력자 2트 (자기장룰)`,
+      `<img src="https://i.ytimg.com/vi/E4a1hukTfA0/mqdefault.jpg"><br>초 거대 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/1vUNvfwBYyc/mqdefault.jpg"><br>좀비가 되어 엔더드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/AxMRZDK7ibw/mqdefault.jpg"><br>시야 범위 '1'로 설정하고 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/0g41Ke4Cj08/mqdefault.jpg"><br>썸네일 엔더드래곤 맞습니다`,
+      `<img src="https://i.ytimg.com/vi/yhUNZEe1aTw/mqdefault.jpg"><br>여기서 겉날개를??`,
+      `<img src="https://i.ytimg.com/vi/r9lTjOV4TWg/mqdefault.jpg"><br>드디어 구하러 가는 철퇴 (틱 5배 랜덤 도전과제 2편)`,
+      `<img src="https://i.ytimg.com/vi/XNECRlx8C94/mqdefault.jpg"><br>여기가 어디에요..?`,
+      `<img src="https://i.ytimg.com/vi/QcBK3adOTcE/mqdefault.jpg"><br>마인크래프트에서 코인하기`,
+      `<img src="https://i.ytimg.com/vi/_i_x3YlieuI/mqdefault.jpg"><br>또 또 다시 돌아온 마검탈출맵`,
+      `<img src="https://i.ytimg.com/vi/q4Fokjf4g38/mqdefault.jpg"><br>상우가 되어버린 고규민`,
+      `<img src="https://i.ytimg.com/vi/3LRnXDCw41s/mqdefault.jpg"><br>모든게 납작한 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/mskxFl5RX80/mqdefault.jpg"><br>돌아온 숨바꼭질`,
+      `<img src="https://i.ytimg.com/vi/cHoSJRf2hjU/mqdefault.jpg"><br>이걸 어떻게 찾아 ㅋㅋㅋㅋㅋㅋㅋ`,
+      `<img src="https://i.ytimg.com/vi/6jqve0R5EVk/mqdefault.jpg"><br>상우가 놀라는거 처음 봤음 (공포모드)`,
+      `<img src="https://i.ytimg.com/vi/cBWrp1ZtRs8/mqdefault.jpg"><br>ㄹㅇ 근본맵 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/4AWaX1VT5EU/mqdefault.jpg"><br>컨텐츠 최초 드래곤만 3마리 잡음 ㅋㅋㅋ (바라보면 변하는 마크)`,
+      `<img src="https://i.ytimg.com/vi/xCzVzi6Ieec/mqdefault.jpg"><br>나무 곡괭이 (내구도 1, 방금 조합함)`,
+      `<img src="https://i.ytimg.com/vi/R2NsklRc3-c/mqdefault.jpg"><br>이민상규 치킨 내기 미니게임`,
+      `<img src="https://i.ytimg.com/vi/Z68M5dP-2v4/mqdefault.jpg"><br>협동(강제)해서 드래곤 잡기`,
+      `<img src="https://i.ytimg.com/vi/-bbPQYe_ids/mqdefault.jpg"><br>공?포?? 탈출맵`,
+      `<img src="https://i.ytimg.com/vi/fxyPdLp1RaQ/mqdefault.jpg"><br>소리 질러야 점프하는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/8uE2yImyXa8/mqdefault.jpg"><br>모든게 물로 뒤덮인 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/dpl2kBbFxwQ/mqdefault.jpg"><br>소리내면 죽는 마인크래프트 ㅋㅋㅋㅋㅋ`,
+      `<img src="https://i.ytimg.com/vi/-o5ibFASado/mqdefault.jpg"><br>톰과 제리 마인크래프트 버전`,
+      `<img src="https://i.ytimg.com/vi/lWSozRuPz8M/mqdefault.jpg"><br>돌아온 최신버전 야생 능력자`,
+      `<img src="https://i.ytimg.com/vi/fi3639DBHkg/mqdefault.jpg"><br>맞으면 싹 다 터짐 ㅋㅋㅋㅋㅋ`,
+      `<img src="https://i.ytimg.com/vi/A8BBFsJcxBs/mqdefault.jpg"><br>텔레포트 데스매치 (Death Swap)`,
+      `<img src="https://i.ytimg.com/vi/hYO70Zcl0aI/mqdefault.jpg"><br>무직 백수 데리고 드래곤 잡기 (난이도 매우 어려움)`,
+      `<img src="https://i.ytimg.com/vi/VQvfX9aB6Do/mqdefault.jpg"><br>청크가 삭제되는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/_nlNFx-zfQM/mqdefault.jpg"><br>"100만원 미션" 구라치고 친구 억까하기 ㅋㅋㅋㅋ`,
+      `<img src="https://i.ytimg.com/vi/P4lyyaEEi10/mqdefault.jpg"><br>역대급 우정파괴 컨텐츠 (한명이 키보드, 한명이 마우스)`,
+      `<img src="https://i.ytimg.com/vi/JX1agBxg42w/mqdefault.jpg"><br>마인크래프트 기지전쟁`,
+      `<img src="https://i.ytimg.com/vi/Foh2kMjkGJs/mqdefault.jpg"><br>바라보면 전부 터져버리는 마인크래프트`,
+      `<img src="https://i.ytimg.com/vi/PpFKYu_swRY/mqdefault.jpg"><br>마인크래프트 미사일 전쟁`,
+      `<img src="https://i.ytimg.com/vi/7Qy78jH8wBU/mqdefault.jpg"><br>"입은 피해:0:" (Re:zero 마인크래프트)`,
+      `<img src="https://i.ytimg.com/vi/iBDMjlhS-S8/mqdefault.jpg"><br>술래가 바뀌는 술래잡기`,
+      `<img src="https://i.ytimg.com/vi/Cc3FE3PShKQ/mqdefault.jpg"><br>아무튼 공포 탈출맵임`,
+      `<img src="https://i.ytimg.com/vi/kngarQMygOU/mqdefault.jpg"><br>모든 몬스터가 슬라임마냥 분열함`,
+      `<img src="https://i.ytimg.com/vi/vpBNliKDRFY/mqdefault.jpg"><br>1.21.5 모든 블럭, 몬스터 모으기`,
+      `<img src="https://i.ytimg.com/vi/dXiW2MWxb-0/mqdefault.jpg"><br>레전드 추격전`,
+      `<img src="https://i.ytimg.com/vi/xlDbIs4RRfY/mqdefault.jpg"><br>드래곤 잡기 마피아`,
+      `<img src="https://i.ytimg.com/vi/VJhN-KG1Qjk/mqdefault.jpg"><br>술래가 상우가 되는 ㄹㅈㄷ 미니게임`
+    ];
+
+    let lstMember = [];
+    let parent = [];
+    let equal = [];
+    let rec = [];
+    let cmp1, cmp2;
+    let head1, head2;
+    let nrec;
+
+    let numQuestion;
+    let totalSize;
+    let finishSize;
+    let finishFlag;
+
+    function initList() {
+      let n = 0;
+      let mid;
+      let i;
+
+      lstMember = [];
+      parent = [];
+      equal = [];
+      rec = [];
+
+      lstMember[n] = [];
+      for (i = 0; i < namMember.length; i++) {
+        lstMember[n][i] = i;
+      }
+      parent[n] = -1;
+      totalSize = 0;
+      n++;
+
+      for (i = 0; i < lstMember.length; i++) {
+        if (lstMember[i].length >= 2) {
+          mid = Math.ceil(lstMember[i].length / 2);
+
+          lstMember[n] = lstMember[i].slice(0, mid);
+          totalSize += lstMember[n].length;
+          parent[n] = i;
+          n++;
+
+          lstMember[n] = lstMember[i].slice(mid);
+          totalSize += lstMember[n].length;
+          parent[n] = i;
+          n++;
+        }
+      }
+
+      for (i = 0; i < namMember.length; i++) {
+        rec[i] = 0;
+      }
+      nrec = 0;
+
+      for (i = 0; i <= namMember.length; i++) {
+        equal[i] = -1;
+      }
+
+      cmp1 = lstMember.length - 2;
+      cmp2 = lstMember.length - 1;
+      head1 = 0;
+      head2 = 0;
+      numQuestion = 1;
+      finishSize = 0;
+      finishFlag = 0;
+    }
+
+    function sortList(flag) {
+      let i;
+      let str;
+
+      if (flag < 0) {
+        rec[nrec] = lstMember[cmp1][head1];
+        head1++;
+        nrec++;
+        finishSize++;
+        while (equal[rec[nrec - 1]] !== -1) {
+          rec[nrec] = lstMember[cmp1][head1];
+          head1++;
+          nrec++;
+          finishSize++;
+        }
+      } else if (flag > 0) {
+        rec[nrec] = lstMember[cmp2][head2];
+        head2++;
+        nrec++;
+        finishSize++;
+        while (equal[rec[nrec - 1]] !== -1) {
+          rec[nrec] = lstMember[cmp2][head2];
+          head2++;
+          nrec++;
+          finishSize++;
+        }
+      } else {
+        rec[nrec] = lstMember[cmp1][head1];
+        head1++;
+        nrec++;
+        finishSize++;
+
+        while (equal[rec[nrec - 1]] !== -1) {
+          rec[nrec] = lstMember[cmp1][head1];
+          head1++;
+          nrec++;
+          finishSize++;
+        }
+
+        equal[rec[nrec - 1]] = lstMember[cmp2][head2];
+        rec[nrec] = lstMember[cmp2][head2];
+        head2++;
+        nrec++;
+        finishSize++;
+
+        while (equal[rec[nrec - 1]] !== -1) {
+          rec[nrec] = lstMember[cmp2][head2];
+          head2++;
+          nrec++;
+          finishSize++;
+        }
+      }
+
+      if (head1 < lstMember[cmp1].length && head2 === lstMember[cmp2].length) {
+        while (head1 < lstMember[cmp1].length) {
+          rec[nrec] = lstMember[cmp1][head1];
+          head1++;
+          nrec++;
+          finishSize++;
+        }
+      } else if (head1 === lstMember[cmp1].length && head2 < lstMember[cmp2].length) {
+        while (head2 < lstMember[cmp2].length) {
+          rec[nrec] = lstMember[cmp2][head2];
+          head2++;
+          nrec++;
+          finishSize++;
+        }
+      }
+
+      if (head1 === lstMember[cmp1].length && head2 === lstMember[cmp2].length) {
+        for (i = 0; i < lstMember[cmp1].length + lstMember[cmp2].length; i++) {
+          lstMember[parent[cmp1]][i] = rec[i];
+        }
+
+        lstMember.pop();
+        lstMember.pop();
+        cmp1 = cmp1 - 2;
+        cmp2 = cmp2 - 2;
+        head1 = 0;
+        head2 = 0;
+
+        if (head1 === 0 && head2 === 0) {
+          for (i = 0; i < namMember.length; i++) {
+            rec[i] = 0;
+          }
+          nrec = 0;
+        }
+      }
+
+      if (cmp1 < 0) {
+        str = "Battle No." + (numQuestion - 1) + "<br>" + Math.floor(finishSize * 100 / totalSize) + "% sorted.";
+        document.getElementById("battleNumber").innerHTML = str;
+        showResult();
+        finishFlag = 1;
+      } else {
+        showImage();
+      }
+    }
+
+    function showResult() {
+      let ranking = 1;
+      let sameRank = 1;
+      let str = "";
+      let i;
+
+      str += '<table style="font-size:12px; line-height:1.5; border:1px solid #000;">';
+      str += '<tr><td style="color:#fff; background:#000; text-align:center; width:70px; border:1px solid #000;">순위</td><td style="color:#fff; background:#000; text-align:center; border:1px solid #000;">이름</td></tr>';
+
+      for (i = 0; i < namMember.length; i++) {
+        str += '<tr>';
+        str += '<td style="border:1px solid #000; text-align:right; padding:6px 8px;">' + ranking + '</td>';
+        str += '<td style="border:1px solid #000; padding:6px 8px;">' + namMember[lstMember[0][i]] + '</td>';
+        str += '</tr>';
+
+        if (i < namMember.length - 1) {
+          if (equal[lstMember[0][i]] === lstMember[0][i + 1]) {
+            sameRank++;
+          } else {
+            ranking += sameRank;
+            sameRank = 1;
+          }
+        }
+      }
+
+      str += '</table>';
+      document.getElementById("resultField").innerHTML = str;
+    }
+
+    function showImage() {
+      const str0 = "Battle No." + numQuestion + "<br>" + Math.floor(finishSize * 100 / totalSize) + "% sorted.";
+      const str1 = toNameFace(lstMember[cmp1][head1]);
+      const str2 = toNameFace(lstMember[cmp2][head2]);
+
+      document.getElementById("battleNumber").innerHTML = str0;
+      document.getElementById("leftField").innerHTML = str1;
+      document.getElementById("rightField").innerHTML = str2;
+
+      numQuestion++;
+    }
+
+    function toNameFace(n) {
+      return namMember[n];
+    }
+
+    initList();
+    showImage();
+  </script>
+</body>
+</html>
